@@ -1,0 +1,3363 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neural Notes — Technical Cognitive Neuroscience</title>
+  <meta name="description"
+    content="A student's exploration of technical cognitive neuroscience, AI, and computational brain models.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&display=swap"
+    rel="stylesheet">
+  <style>
+    /* ─── TOKENS ─── */
+    :root,
+    [data-theme="light"] {
+      --color-bg: #f7f6f2;
+      --color-surface: #f9f8f5;
+      --color-surface-2: #fbfbf9;
+      --color-surface-offset: #f0ede8;
+      --color-divider: #dcd9d5;
+      --color-border: #d4d1ca;
+      --color-text: #1e1b15;
+      --color-text-muted: #6b6965;
+      --color-text-faint: #b8b6b1;
+      --color-primary: #6b58a8;
+      --color-primary-hover: #58478f;
+      --color-accent-warm: #6f5aa8;
+      --color-tag-bg: #e6dff7;
+      --color-tag-text: #4d3f78;
+      --shadow-sm: 0 1px 3px oklch(0.2 0.01 80 / 0.07);
+      --shadow-md: 0 4px 14px oklch(0.2 0.01 80 / 0.09);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'DM Sans', system-ui, sans-serif;
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --text-2xl: clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+      --text-hero: clamp(2.8rem, 1rem + 5vw, 5.5rem);
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.25rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+      --space-10: 2.5rem;
+      --space-12: 3rem;
+      --space-16: 4rem;
+      --space-20: 5rem;
+      --space-24: 6rem;
+      --radius-sm: 0.375rem;
+      --radius-md: 0.5rem;
+      --radius-lg: 0.75rem;
+      --radius-xl: 1rem;
+      --radius-full: 9999px;
+      --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      --content-narrow: 680px;
+      --content-default: 960px;
+      --content-wide: 1200px;
+    }
+
+    [data-theme="dark"] {
+      --color-bg: #111110;
+      --color-surface: #161514;
+      --color-surface-2: #1b1a18;
+      --color-surface-offset: #1e1d1b;
+      --color-divider: #242320;
+      --color-border: #2e2d2b;
+      --color-text: #d6d4d0;
+      --color-text-muted: #7a7976;
+      --color-text-faint: #4f4e4c;
+      --color-primary: #8e7cc3;
+      --color-primary-hover: #7a68b2;
+      --color-accent-warm: #b7a5e3;
+      --color-tag-bg: #2a2438;
+      --color-tag-text: #c9bbf2;
+      --shadow-sm: 0 1px 3px oklch(0 0 0 / 0.25);
+      --shadow-md: 0 4px 14px oklch(0 0 0 / 0.35);
+    }
+
+    /* ─── BASE ─── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-text-size-adjust: none;
+      text-size-adjust: none;
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+      scroll-padding-top: 5rem;
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: 1.65;
+    }
+
+    img,
+    svg {
+      display: block;
+      max-width: 100%;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+      font: inherit;
+      color: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    a,
+    button {
+      transition: color var(--transition), background var(--transition), opacity var(--transition), box-shadow var(--transition);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      text-wrap: balance;
+      line-height: 1.2;
+    }
+
+    p,
+    li {
+      text-wrap: pretty;
+    }
+
+    ::selection {
+      background: oklch(from var(--color-primary) l c h / 0.25);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ─── LAYOUT HELPERS ─── */
+    .container {
+      max-width: var(--content-default);
+      margin-inline: auto;
+      padding-inline: clamp(var(--space-4), 4vw, var(--space-8));
+    }
+
+    .container--narrow {
+      max-width: var(--content-narrow);
+      margin-inline: auto;
+      padding-inline: clamp(var(--space-4), 4vw, var(--space-8));
+    }
+
+    .container--wide {
+      max-width: var(--content-wide);
+      margin-inline: auto;
+      padding-inline: clamp(var(--space-4), 4vw, var(--space-8));
+    }
+
+    /* ─── HEADER ─── */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: oklch(from var(--color-bg) l c h / 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--color-divider);
+      transition: box-shadow var(--transition);
+    }
+
+    .site-header.scrolled {
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: var(--space-4);
+      gap: var(--space-4);
+    }
+
+    .site-logo {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      font-family: var(--font-display);
+      font-size: var(--text-lg);
+      font-weight: 400;
+      color: var(--color-text);
+      letter-spacing: -0.01em;
+    }
+
+    .site-logo svg {
+      color: var(--color-primary);
+      flex-shrink: 0;
+    }
+
+    .site-logo span.muted {
+      color: var(--color-text-muted);
+      font-style: italic;
+      font-size: var(--text-sm);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
+
+    .nav-link {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-md);
+      font-weight: 500;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--color-text);
+      background: var(--color-surface-offset);
+    }
+
+    .theme-toggle {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-text-muted);
+      border: 1px solid var(--color-border);
+    }
+
+    .theme-toggle:hover {
+      color: var(--color-text);
+      background: var(--color-surface-offset);
+    }
+
+    .reading-progress {
+      position: fixed;
+      top: 100px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: transparent;
+      z-index: 49;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity var(--transition), visibility var(--transition);
+    }
+
+    .reading-progress.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .reading-progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-accent-warm));
+      box-shadow: 0 0 12px oklch(from var(--color-primary) l c h / 0.35);
+      transition: width 120ms linear;
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      padding-block: clamp(var(--space-16), 8vw, var(--space-24));
+      border-bottom: 1px solid var(--color-divider);
+      position: relative;
+      overflow: hidden;
+
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60px 280px at 38% 55%, oklch(0.45 0.22 295 / 0.55) 0%, transparent 70%),
+        radial-gradient(ellipse 55px 320px at 50% 45%, oklch(0.55 0.25 310 / 0.50) 0%, transparent 70%),
+        radial-gradient(ellipse 50px 260px at 62% 60%, oklch(0.40 0.20 280 / 0.45) 0%, transparent 70%);
+      filter: blur(18px);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .hero .container {
+      position: relative;
+      z-index: 1;
+    }
+
+
+    .hero-eyebrow {
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--color-primary);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: var(--space-5);
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: var(--text-hero);
+      font-weight: 400;
+      color: var(--color-text);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: var(--space-6);
+      max-width: 18ch;
+    }
+
+    .hero-title em {
+      color: var(--color-primary);
+      font-style: italic;
+    }
+
+    .hero-desc {
+      font-size: var(--text-lg);
+      color: var(--color-text-muted);
+      line-height: 1.6;
+      max-width: 52ch;
+      margin-bottom: var(--space-8);
+    }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      font-size: var(--text-sm);
+      color: var(--color-text-faint);
+    }
+
+    .hero-meta-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: var(--radius-full);
+      background: var(--color-border);
+    }
+
+    /* ─── FEATURED ARTICLE ─── */
+    .section {
+      padding-block: clamp(var(--space-10), 5vw, var(--space-20));
+    }
+
+    .section-label {
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--color-text-faint);
+      margin-bottom: var(--space-6);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--color-divider);
+    }
+
+    .featured-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-1);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      border: 1px solid var(--color-border);
+    }
+
+    .featured-card-main {
+      background: var(--color-surface);
+      padding: clamp(var(--space-6), 4vw, var(--space-10));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-8);
+    }
+
+    .featured-card-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-tag-text);
+      background: var(--color-tag-bg);
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--radius-full);
+    }
+
+    .tag.orange {
+      color: var(--color-accent-warm);
+      background: oklch(from var(--color-accent-warm) l c h / 0.12);
+    }
+
+    .article-date {
+      font-size: var(--text-xs);
+      color: var(--color-text-faint);
+    }
+
+    .featured-card-title {
+      font-family: var(--font-display);
+      font-size: var(--text-2xl);
+      font-weight: 400;
+      color: var(--color-text);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: var(--space-4);
+    }
+
+    .featured-card-excerpt {
+      font-size: var(--text-base);
+      color: var(--color-text-muted);
+      line-height: 1.65;
+      max-width: 58ch;
+    }
+
+    .read-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--color-primary);
+      margin-top: var(--space-5);
+    }
+
+    .read-link:hover {
+      color: var(--color-primary-hover);
+      gap: var(--space-3);
+    }
+
+    .read-link svg {
+      transition: transform var(--transition);
+    }
+
+    .read-link:hover svg {
+      transform: translateX(4px);
+    }
+
+    .featured-card-side {
+      background: var(--color-surface-offset);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .side-article {
+      flex: 1;
+      padding: var(--space-6);
+      border-bottom: 1px solid var(--color-divider);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      background: var(--color-surface);
+      transition: background var(--transition);
+      cursor: pointer;
+    }
+
+    .side-article:last-child {
+      border-bottom: none;
+    }
+
+    .side-article:hover {
+      background: var(--color-surface-offset);
+    }
+
+    .side-article-title {
+      font-family: var(--font-display);
+      font-size: var(--text-lg);
+      font-weight: 400;
+      color: var(--color-text);
+      line-height: 1.3;
+    }
+
+    .side-article-excerpt {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      line-height: 1.6;
+    }
+
+    /* ─── ARTICLE GRID ─── */
+    .article-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-5);
+    }
+
+    .article-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow var(--transition), transform var(--transition);
+      cursor: pointer;
+    }
+
+    .article-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .card-accent {
+      height: 3px;
+      background: var(--color-primary);
+    }
+
+    .card-accent.orange {
+      background: var(--color-accent-warm);
+    }
+
+    .card-body {
+      padding: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      flex: 1;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+
+    .card-week {
+      font-size: var(--text-xs);
+      color: var(--color-text-faint);
+      font-weight: 500;
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: var(--text-lg);
+      font-weight: 400;
+      color: var(--color-text);
+      line-height: 1.3;
+    }
+
+    .card-excerpt {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    .card-footer {
+      padding: var(--space-4) var(--space-6);
+      border-top: 1px solid var(--color-divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-read-time {
+      font-size: var(--text-xs);
+      color: var(--color-text-faint);
+    }
+
+    .card-arrow {
+      color: var(--color-primary);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
+
+    /* ─── ARTICLE FULL ─── */
+    .article-view {
+      display: none;
+    }
+
+    .article-view.active {
+      display: block;
+    }
+
+    .article-header {
+      padding-block: clamp(var(--space-12), 6vw, var(--space-20));
+      border-bottom: 1px solid var(--color-divider);
+    }
+
+    .article-header-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-6);
+    }
+
+    .article-title {
+      font-family: var(--font-display);
+      font-size: var(--text-2xl);
+      font-weight: 400;
+      color: var(--color-text);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: var(--space-6);
+      max-width: 22ch;
+    }
+
+    .article-intro {
+      font-size: var(--text-lg);
+      color: var(--color-text-muted);
+      line-height: 1.65;
+      max-width: 62ch;
+    }
+
+    .article-body {
+      padding-block: clamp(var(--space-10), 5vw, var(--space-16));
+    }
+
+    .prose {
+      max-width: 68ch;
+    }
+
+    .prose p {
+      font-size: var(--text-base);
+      line-height: 1.75;
+      color: var(--color-text);
+      margin-bottom: var(--space-6);
+    }
+
+    .prose h2 {
+      font-family: var(--font-display);
+      font-size: var(--text-xl);
+      font-weight: 400;
+      color: var(--color-text);
+      margin-top: var(--space-12);
+      margin-bottom: var(--space-5);
+      letter-spacing: -0.01em;
+    }
+
+    .prose h3 {
+      font-family: var(--font-body);
+      font-size: var(--text-lg);
+      font-weight: 600;
+      color: var(--color-text);
+      margin-top: var(--space-8);
+      margin-bottom: var(--space-4);
+    }
+
+    .prose ul,
+    .prose ol {
+      padding-left: var(--space-6);
+      margin-bottom: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .prose li {
+      font-size: var(--text-base);
+      line-height: 1.7;
+      color: var(--color-text-muted);
+    }
+
+    .prose strong {
+      color: var(--color-text);
+      font-weight: 600;
+    }
+
+    .prose em {
+      color: var(--color-primary);
+      font-style: italic;
+    }
+
+    .prose blockquote {
+      border-left: 3px solid var(--color-primary);
+      padding-left: var(--space-6);
+      margin: var(--space-8) 0;
+      color: var(--color-text-muted);
+      font-family: var(--font-display);
+      font-size: var(--text-lg);
+      font-style: italic;
+      line-height: 1.6;
+    }
+
+    .prose hr {
+      border: none;
+      border-top: 1px solid var(--color-divider);
+      margin-block: var(--space-10);
+    }
+
+    .callout {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      margin-block: var(--space-8);
+    }
+
+    .callout-label {
+      font-size: var(--text-xs);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-primary);
+      margin-bottom: var(--space-3);
+    }
+
+    .callout p {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    .data-table-wrap {
+      overflow-x: auto;
+      margin-block: var(--space-8);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--text-sm);
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: var(--space-3) var(--space-4);
+      font-weight: 600;
+      font-size: var(--text-xs);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-text-faint);
+      border-bottom: 2px solid var(--color-divider);
+    }
+
+    .data-table td {
+      padding: var(--space-3) var(--space-4);
+      color: var(--color-text-muted);
+      border-bottom: 1px solid var(--color-divider);
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table tr:hover td {
+      background: var(--color-surface-offset);
+      color: var(--color-text);
+    }
+
+    .data-table .highlight {
+      color: var(--color-primary);
+      font-weight: 600;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--color-text-muted);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-8);
+    }
+
+    .back-btn:hover {
+      color: var(--color-text);
+      background: var(--color-surface-offset);
+    }
+
+    /* ─── ABOUT ─── */
+    .about-view {
+      display: none;
+    }
+
+    .about-view.active {
+      display: block;
+    }
+
+    .about-section {
+      padding-block: clamp(var(--space-12), 6vw, var(--space-20));
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-16);
+      align-items: start;
+    }
+
+    .about-title {
+      font-family: var(--font-display);
+      font-size: var(--text-2xl);
+      font-weight: 400;
+      color: var(--color-text);
+      letter-spacing: -0.02em;
+      margin-bottom: var(--space-6);
+    }
+
+    .about-body p {
+      font-size: var(--text-base);
+      color: var(--color-text-muted);
+      line-height: 1.75;
+      margin-bottom: var(--space-5);
+    }
+
+    .about-stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-4);
+    }
+
+    .about-stat {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+    }
+
+    .about-stat-number {
+      font-family: var(--font-display);
+      font-size: var(--text-2xl);
+      color: var(--color-primary);
+      letter-spacing: -0.03em;
+      line-height: 1;
+      margin-bottom: var(--space-2);
+    }
+
+    .about-stat-label {
+      font-size: var(--text-xs);
+      color: var(--color-text-faint);
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .skills-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin-top: var(--space-6);
+    }
+
+    /* ─── FOOTER ─── */
+    .site-footer {
+      border-top: 1px solid var(--color-divider);
+      padding-block: var(--space-10);
+      margin-top: var(--space-20);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+    }
+
+    .footer-text {
+      font-size: var(--text-xs);
+      color: var(--color-text-faint);
+    }
+
+    .footer-link {
+      color: var(--color-primary);
+      font-weight: 500;
+    }
+
+    .footer-link:hover {
+      color: var(--color-primary-hover);
+    }
+
+    /* ─── EMPTY STATE ─── */
+    .coming-soon {
+      text-align: center;
+      padding: var(--space-20) var(--space-8);
+      color: var(--color-text-muted);
+    }
+
+    .coming-soon h3 {
+      font-family: var(--font-display);
+      font-size: var(--text-xl);
+      font-weight: 400;
+      color: var(--color-text);
+      margin-bottom: var(--space-3);
+    }
+
+    .coming-soon p {
+      font-size: var(--text-sm);
+      max-width: 40ch;
+      margin-inline: auto;
+    }
+
+    /* ─── DIVIDER ─── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--color-divider);
+      margin: 0;
+    }
+
+    /* ─── FADE IN ─── */
+    .fade-in {
+      opacity: 1;
+    }
+
+    @supports (animation-timeline: scroll()) {
+      .fade-in {
+        opacity: 0;
+        animation: revealFade linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 80%;
+      }
+
+      @keyframes revealFade {
+        to {
+          opacity: 1;
+        }
+      }
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 768px) {
+      .featured-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .about-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .about-stat-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .nav-links .nav-link:not(.active):not([data-view="about"]) {
+        display: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .about-stat-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header" id="site-header">
+    <div class="reading-progress" aria-hidden="true">
+      <div class="reading-progress-bar" id="reading-progress-bar"></div>
+    </div>
+    <div class="container">
+      <div class="header-inner">
+        <a href="#" class="site-logo" onclick="showView('home')">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-label="Neural Notes logo">
+            <circle cx="14" cy="14" r="13" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="14" cy="14" r="4" fill="currentColor" />
+            <path d="M14 4 C14 4 18 9 18 14 C18 19 14 24 14 24" stroke="currentColor" stroke-width="1.2" fill="none" />
+            <path d="M4 14 C4 14 9 10 14 10 C19 10 24 14 24 14" stroke="currentColor" stroke-width="1.2" fill="none" />
+          </svg>
+          <div>
+            Neural Notes
+            <span class="muted">cognitive · computational · curious</span>
+          </div>
+        </a>
+        <div class="header-actions">
+          <nav class="nav-links" aria-label="Main">
+            <a class="nav-link active" href="#" data-view="home" onclick="showView('home'); return false;">Articles</a>
+            <a class="nav-link" href="#" data-view="about" onclick="showView('about'); return false;">About</a>
+          </nav>
+          <button class="theme-toggle" data-theme-toggle aria-label="Switch to light mode">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HOME VIEW -->
+  <div id="view-home" class="home-view">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container">
+        <p class="hero-eyebrow">A student's field notes</p>
+        <h1 class="hero-title">Where the <em>brain</em> meets the algorithm</h1>
+        <p class="hero-desc">Technical cognitive neuroscience explained through experiments, data, and computational
+          thinking. By a student building toward this field.</p>
+        <div class="hero-meta">
+          <span>Hyderabad, India</span>
+          <span class="hero-meta-dot"></span>
+          <span>15 articles</span>
+          <span class="hero-meta-dot"></span>
+          <span>2026</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURED -->
+    <section class="section">
+      <div class="container">
+        <p class="  ">Featured</p>
+        <div class="featured-grid">
+          <div class="featured-card-main">
+            <div>
+              <div class="featured-card-meta">
+                <span class="tag">Attention</span>
+                <span class="tag orange">Experiment</span>
+                <span class="article-date">May 2026</span>
+              </div>
+              <h2 class="featured-card-title" style="margin-top: var(--space-5);">The Stroop Effect: What a Simple Color
+                Test Reveals About Attention</h2>
+              <p class="featured-card-excerpt">The brain reads words automatically. When that automatic process clashes
+                with a goal-directed task, reaction time slows. I ran this experiment with classmates and measured the
+                interference directly.</p>
+              <a href="#" class="read-link" onclick="showArticle('stroop'); return false;">
+                Read article
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </a>
+            </div>
+            <div
+              style="font-size: var(--text-xs); color: var(--color-text-faint); border-top: 1px solid var(--color-divider); padding-top: var(--space-4);">
+              5 min read · Behavioral data included</div>
+          </div>
+          <div class="featured-card-side">
+            <div class="side-article" onclick="showArticle('intro')">
+              <div class="featured-card-meta"><span class="tag">Overview</span><span class="article-date"></span>
+              </div>
+              <h3 class="side-article-title">What Is Technical Cognitive Neuroscience?</h3>
+              <p class="side-article-excerpt">The field is not soft psychology or clinical brain medicine. Here is a
+                precise definition and why it matters.</p>
+            </div>
+            <div class="side-article" onclick="showArticle('neurons')">
+              <div class="featured-card-meta"><span class="tag">Computation</span><span class="article-date"></span>
+              </div>
+              <h3 class="side-article-title">How the Brain Processes Information: Neurons, Spikes, and Signals</h3>
+              <p class="side-article-excerpt">Action potentials, synapses, and why neural computation is the foundation
+                of everything else.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- ARTICLE GRID -->
+    <section class="section">
+      <div class="container">
+        <p class="section-label">All Articles</p>
+        <div class="article-grid">
+
+          <article class="article-card fade-in" onclick="showArticle('intro')">
+            <div class="card-accent"></div>
+            <div class="card-body">
+              <div class="card-meta"><span class="tag">Overview</span></div>
+              <h3 class="card-title">What Is Technical Cognitive Neuroscience?</h3>
+              <p class="card-excerpt">Brain, behavior, and computation. Why this field is different from clinical
+                neuroscience and where AI fits in.</p>
+            </div>
+            <div class="card-footer">
+              <span class="card-read-time">4 min</span>
+              <span class="card-arrow">Read <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg></span>
+            </div>
+          </article>
+
+          <article class="article-card fade-in" onclick="showArticle('stroop')">
+            <div class="card-accent orange"></div>
+            <div class="card-body">
+              <div class="card-meta"><span class="tag">Attention</span><span class="tag orange">Experiment</span></div>
+              <h3 class="card-title">The Stroop Effect: What a Simple Color Test Reveals About Attention</h3>
+              <p class="card-excerpt">A mini experiment with reaction time data, cognitive control, and interference.
+              </p>
+            </div>
+            <div class="card-footer">
+              <span class="card-read-time">5 min</span>
+              <span class="card-arrow">Read <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg></span>
+            </div>
+          </article>
+
+          <article class="article-card fade-in" onclick="showArticle('neurons')">
+            <div class="card-accent"></div>
+            <div class="card-body">
+              <div class="card-meta"><span class="tag">Computation</span></div>
+              <h3 class="card-title">How the Brain Processes Information: Neurons, Spikes, and Signals</h3>
+              <p class="card-excerpt">The basic language of neural computation, from cells to synapses to network
+                signals.</p>
+            </div>
+            <div class="card-footer">
+              <span class="card-read-time">4 min</span>
+              <span class="card-arrow">Read <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg></span>
+            </div>
+          </article>
+
+          <article class="article-card fade-in" onclick="showArticle('ann')">
+            <div class="card-accent orange"></div>
+            <div class="card-body">
+              <div class="card-meta"><span class="tag">AI vs Brain</span></div>
+              <h3 class="card-title">Biological vs Artificial Neural Networks: Similar Name, Very Different System</h3>
+              <p class="card-excerpt">Why artificial neural networks borrow ideas from biology, but remain far simpler
+                than the brain.</p>
+            </div>
+            <div class="card-footer">
+              <span class="card-read-time">4 min</span>
+              <span class="card-arrow">Read <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg></span>
+            </div>
+          </article>
+
+          <article class="article-card fade-in" onclick="showArticle('attention')">
+            <div class="card-accent"></div>
+            <div class="card-body">
+              <div class="card-meta"><span class="tag">Attention</span></div>
+              <h3 class="card-title">What Is Selective Attention and Why Does the Brain Need It?</h3>
+              <p class="card-excerpt">The brain cannot process everything at full depth, so attention acts as a
+                prioritization system.</p>
+            </div>
+            <div class="card-footer">
+              <span class="card-read-time">4 min</span>
+              <span class="card-arrow">Read <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg></span>
+            </div>
+          </article>
+
+          <article class="article-card fade-in" onclick="showArticle('memory')">
+            <div class="card-accent"></div>
+            <div class="card-body">
+              <div class="card-meta"><span class="tag">Memory</span></div>
+              <h3 class="card-title">Working Memory: The Brain's Short-Term Scratch Pad</h3>
+              <p class="card-excerpt">How the brain temporarily holds information online for reasoning, planning, and
+                problem solving.</p>
+            </div>
+            <div class="card-footer">
+              <span class="card-read-time">4 min</span>
+              <span class="card-arrow">Read <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg></span>
+            </div>
+          </article>
+
+          <article class="article-card fade-in" onclick="showArticle('plasticity')">
+            <div class="card-accent orange"></div>
+            <div class="card-body">
+              <div class="card-meta"><span class="tag">Learning</span></div>
+              <h3 class="card-title">Neuroplasticity: How the Brain Changes With Experience</h3>
+              <p class="card-excerpt">Learning is not abstract. It changes synapses, networks, and future behavior.</p>
+            </div>
+            <div class="card-footer">
+              <span class="card-read-time">4 min</span>
+              <span class="card-arrow">Read <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg></span>
+            </div>
+          </article>
+
+          <article class="article-card fade-in" onclick="showArticle('prediction')">
+            <div class="card-accent"></div>
+            <div class="card-body">
+              <div class="card-meta"><span class="tag">Theory</span></div>
+              <h3 class="card-title">Predictive Processing: Is the Brain a Prediction Machine?</h3>
+              <p class="card-excerpt">A major modern theory says the brain is always predicting and correcting itself
+                with error signals.</p>
+            </div>
+            <div class="card-footer">
+              <span class="card-read-time">5 min</span>
+              <span class="card-arrow">Read <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg></span>
+            </div>
+          </article>
+
+          <article class="article-card fade-in" onclick="showArticle('fmri')">
+            <div class="card-accent"></div>
+            <div class="card-body">
+              <div class="card-meta"><span class="tag">Methods</span></div>
+              <h3 class="card-title">How fMRI Lets Us Map Brain Activity</h3>
+              <p class="card-excerpt">What fMRI actually measures, what it is good at, and where people overinterpret
+                it.</p>
+            </div>
+            <div class="card-footer">
+              <span class="card-read-time">4 min</span>
+              <span class="card-arrow">Read <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg></span>
+            </div>
+          </article>
+
+          <article class="article-card fade-in" onclick="showArticle('eeg')">
+            <div class="card-accent orange"></div>
+            <div class="card-body">
+              <div class="card-meta"><span class="tag">Methods</span></div>
+              <h3 class="card-title">EEG and Time: Watching Cognition Millisecond by Millisecond</h3>
+              <p class="card-excerpt">EEG does not tell you everything, but it is powerful when timing matters.</p>
+            </div>
+            <div class="card-footer">
+              <span class="card-read-time">4 min</span>
+              <span class="card-arrow">Read <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg></span>
+            </div>
+          </article>
+
+          <article class="article-card fade-in" onclick="showArticle('learning')">
+            <div class="card-accent"></div>
+            <div class="card-body">
+              <div class="card-meta"><span class="tag">AI</span></div>
+              <h3 class="card-title">How Machine Learning Can Help Us Study the Brain</h3>
+              <p class="card-excerpt">Machine learning can classify, predict, and decode neural data, but it is not the
+                same as explanation.</p>
+            </div>
+            <div class="card-footer">
+              <span class="card-read-time">4 min</span>
+              <span class="card-arrow">Read <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg></span>
+            </div>
+          </article>
+
+          <article class="article-card fade-in" onclick="showArticle('decision')">
+            <div class="card-accent"></div>
+            <div class="card-body">
+              <div class="card-meta"><span class="tag">Decision</span></div>
+              <h3 class="card-title">Decision Making in the Brain: From Evidence to Choice</h3>
+              <p class="card-excerpt">How the brain accumulates information and turns uncertainty into action.</p>
+            </div>
+            <div class="card-footer">
+              <span class="card-read-time">4 min</span>
+              <span class="card-arrow">Read <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg></span>
+            </div>
+          </article>
+
+          <article class="article-card fade-in" onclick="showArticle('consciousness')">
+            <div class="card-accent orange"></div>
+            <div class="card-body">
+              <div class="card-meta"><span class="tag">Consciousness</span></div>
+              <h3 class="card-title">Can We Study Consciousness Scientifically?</h3>
+              <p class="card-excerpt">A hard topic, but not an impossible one, if the questions are framed carefully.
+              </p>
+            </div>
+            <div class="card-footer">
+              <span class="card-read-time">5 min</span>
+              <span class="card-arrow">Read <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg></span>
+            </div>
+          </article>
+
+          <article class="article-card fade-in" onclick="showArticle('python-neuro')">
+            <div class="card-accent"></div>
+            <div class="card-body">
+              <div class="card-meta"><span class="tag">Tools</span></div>
+              <h3 class="card-title">Why Python Matters in Cognitive Neuroscience</h3>
+              <p class="card-excerpt">Python sits at the center of modern data analysis, experiments, and computational
+                modeling.</p>
+            </div>
+            <div class="card-footer">
+              <span class="card-read-time">4 min</span>
+              <span class="card-arrow">Read <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg></span>
+            </div>
+          </article>
+
+          <article class="article-card fade-in" onclick="showArticle('path-forward')">
+            <div class="card-accent"></div>
+            <div class="card-body">
+              <div class="card-meta"><span class="tag">Roadmap</span></div>
+              <h3 class="card-title">Where I Want to Go in This Field</h3>
+              <p class="card-excerpt">The academic direction behind this blog, and why I care about AI plus
+                computational brain models.</p>
+            </div>
+            <div class="card-footer">
+              <span class="card-read-time">3 min</span>
+              <span class="card-arrow">Read <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg></span>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ARTICLE: INTRO -->
+  <div id="view-article-intro" class="article-view">
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToTop()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Home top
+      </button>
+    </div>
+    <div class="article-header">
+      <div class="container--narrow">
+        <div class="article-header-meta">
+          <span class="tag">Overview</span>
+          <span class="article-date">· Article 1</span>
+        </div>
+        <h1 class="article-title">What Is Technical Cognitive Neuroscience?</h1>
+        <p class="article-intro">The field is not soft psychology or clinical brain medicine. It is the precise,
+          computational, data-driven study of how brain systems give rise to cognition, with a toolbox that includes
+          Python, linear algebra, signal processing, and machine learning.</p>
+      </div>
+    </div>
+    <div class="article-body">
+      <div class="container--narrow">
+        <div class="prose">
+          <p>Most people hear "neuroscience" and picture a doctor or a lab rat. Most people hear "cognitive science" and
+            picture psychology experiments with personality questionnaires. Technical cognitive neuroscience is neither
+            of those things.</p>
+
+          <h2>The three-way intersection</h2>
+          <p>Technical cognitive neuroscience sits at the junction of three fields:</p>
+          <ul>
+            <li><strong>Cognitive science</strong> — the study of mental processes like perception, memory, attention,
+              language, and decision making.</li>
+            <li><strong>Neuroscience</strong> — the study of the biological structures and signals that implement those
+              processes.</li>
+            <li><strong>Computational methods</strong> — mathematics, statistics, machine learning, and programming used
+              to model both the behavior and the brain data simultaneously.</li>
+          </ul>
+
+          <p>The "technical" part is the third element. It means you are not just describing what happens in the brain.
+            You are building models, writing code, processing signals, and testing predictions with data.</p>
+
+          <h2>What it is not</h2>
+          <p>It is not clinical neurology. You are not diagnosing diseases or treating patients. It is not casual
+            psychology. You are not running surveys about personality types. It is not pure AI research either. You are
+            anchored to real biological constraints, not just optimizing loss functions.</p>
+
+          <blockquote>The goal is to understand how physical brain systems compute cognition, using the same rigor and
+            toolbox that engineers bring to any hard technical problem.</blockquote>
+
+          <h2>Core methods</h2>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  <th>What it measures</th>
+                  <th>Used for</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>EEG</td>
+                  <td>Electrical activity at scalp, millisecond precision</td>
+                  <td>Timing of cognitive processes</td>
+                </tr>
+                <tr>
+                  <td>fMRI</td>
+                  <td>Blood oxygen in brain regions, ~3mm precision</td>
+                  <td>Which areas activate during tasks</td>
+                </tr>
+                <tr>
+                  <td>Reaction time</td>
+                  <td>Behavioral output, easy to collect</td>
+                  <td>Proxy for cognitive processes</td>
+                </tr>
+                <tr>
+                  <td class="highlight">Computational models</td>
+                  <td class="highlight">Mathematical equations</td>
+                  <td class="highlight">Simulate and predict both behavior and neural data</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout">
+            <p class="callout-label">My direction</p>
+            <p>I want to work at the intersection of AI and computational brain models, specifically building systems
+              that can simulate cognitive processes and explain both behavioral and neural measurements. That is the
+              long-term goal behind every article on this blog.</p>
+          </div>
+
+          <p>This is why I am writing these articles. Each one is a building block toward that technical foundation. The
+            Stroop experiment in the next article is a simple starting point: behavioral data, reaction times, and a
+            clean question about attention and interference.</p>
+
+          <hr>
+          <p style="font-size: var(--text-sm); color: var(--color-text-faint);">Next: Article 2 — The Stroop Effect:
+            What a Simple Color Test Reveals About Attention</p>
+        </div>
+      </div>
+    </div>
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToLastCard()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Back to card
+      </button>
+    </div>
+  </div>
+
+  <!-- ARTICLE: STROOP -->
+  <div id="view-article-stroop" class="article-view">
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToTop()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Home top
+      </button>
+    </div>
+    <div class="article-header">
+      <div class="container--narrow">
+        <div class="article-header-meta">
+          <span class="tag">Attention</span>
+          <span class="tag orange">Experiment</span>
+          <span class="article-date">· Article 2</span>
+        </div>
+        <h1 class="article-title">The Stroop Effect: What a Simple Color Test Reveals About Attention</h1>
+        <p class="article-intro">The brain reads words automatically, even when you are trying not to. When that
+          automatic process fights your goal, reaction time slows. Here is what my own mini experiment showed.</p>
+      </div>
+    </div>
+    <div class="article-body">
+      <div class="container--narrow">
+        <div class="prose">
+          <p>In 1935, psychologist John Ridley Stroop published one of the most replicated experiments in all of
+            cognitive psychology. The task is simple: you see a word printed in colored ink, and your job is to name
+            the
+            ink color, not read the word.</p>
+
+          <p>Easy when the word and color match. Much harder when they do not.</p>
+
+          <h2>The task</h2>
+          <p>There are two types of trials:</p>
+          <ul>
+            <li><strong>Congruent</strong> — the word "RED" printed in red ink. No conflict. You name the color
+              quickly.
+            </li>
+            <li><strong>Incongruent</strong> — the word "RED" printed in blue ink. The word and the color fight each
+              other. You slow down.</li>
+          </ul>
+
+          <p>That extra time in the incongruent condition is called the <em>Stroop interference effect</em>, and it is
+            a
+            direct window into how your brain manages competing information streams.</p>
+
+          <h2>Why does it happen?</h2>
+          <p>Reading is automatic. After years of practice, your brain processes written words without deliberate
+            effort. Color naming, on the other hand, requires controlled attention. When both processes run at once
+            and
+            produce different answers, the brain must actively suppress the automatic reading response to produce the
+            correct color name. That suppression takes time and costs cognitive resources.</p>
+
+          <blockquote>The Stroop effect measures the cost of cognitive control, which is the brain's ability to
+            override
+            automatic behavior in favour of a goal.</blockquote>
+
+          <h2>My mini experiment</h2>
+          <p>I ran a small version of this with friends. I showed participants a series of color words on paper
+            cards, recorded how long each condition took in total, and computed mean reaction times per trial across
+            both conditions.</p>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Condition</th>
+                  <th>Mean RT (ms)</th>
+                  <th>Std Dev</th>
+                  <th>Trials</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Congruent</td>
+                  <td class="highlight">650ms</td>
+                  <td>112</td>
+                  <td>30</td>
+                </tr>
+                <tr>
+                  <td>Incongruent</td>
+                  <td class="highlight">980ms</td>
+                  <td>145</td>
+                  <td>30</td>
+                </tr>
+                <tr>
+                  <td><strong>Stroop Effect (difference)</strong></td>
+                  <td class="highlight"><strong>330ms</strong></td>
+                  <td>—</td>
+                  <td>—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>What this tells us about the brain</h2>
+          <p>The Stroop task activates what cognitive neuroscientists call executive control processes, centered
+            heavily
+            in the prefrontal cortex and anterior cingulate cortex. These regions are responsible for detecting
+            conflict
+            between competing responses and biasing attention toward goal-relevant information.</p>
+
+          <p>In computational terms, the brain is running two parallel processes and must arbitrate between them. The
+            reaction time difference quantifies the cost of that arbitration. It is a simple behavioral measurement,
+            but
+            it maps directly onto real neural mechanisms that computational models try to capture.</p>
+
+          <h2>Why this experiment matters for my path</h2>
+          <p>This is a small experiment, but it demonstrates the core method of technical cognitive neuroscience:
+            design
+            a task that isolates one cognitive process, collect clean behavioral data, and draw inferences about the
+            underlying brain mechanisms. The next step is to connect this kind of data to computational models of
+            attention and conflict resolution.</p>
+
+          <hr>
+          <p style="font-size: var(--text-sm); color: var(--color-text-faint);">Next: Article 3 — How the Brain
+            Processes Information: Neurons, Spikes, and Signals</p>
+        </div>
+      </div>
+    </div>
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToLastCard()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Back to card
+      </button>
+    </div>
+  </div>
+
+  <!-- ARTICLE: NEURONS (stub) -->
+  <div id="view-article-neurons" class="article-view">
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToTop()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Home top
+      </button>
+    </div>
+    <div class="article-header">
+      <div class="container--narrow">
+        <div class="article-header-meta">
+          <span class="tag">Computation</span>
+          <span class="article-date">· Article 3</span>
+        </div>
+        <h1 class="article-title">How the Brain Processes Information: Neurons, Spikes, and Signals</h1>
+        <p class="article-intro">Every thought, memory, and perception depends on electrical and chemical signaling
+          between neurons. This is the basic language of the brain.</p>
+      </div>
+    </div>
+    <div class="article-body">
+      <div class="container--narrow">
+        <div class="prose">
+          <p>The brain is not magic. It is a biological system made of cells that send signals, receive signals, and
+            change their connections over time. If you want to study technical cognitive neuroscience seriously, you
+            need to understand this signal flow first.</p>
+
+          <h2>What is a neuron?</h2>
+          <p>A neuron is a specialized cell that processes and transmits information. It has three main parts:
+            dendrites, which receive input, a cell body that integrates that input, and an axon that sends output to
+            other neurons.</p>
+
+          <p>Neurons form huge networks. A single neuron can connect to thousands of others, which means cognition is
+            not produced by one cell doing something special. It emerges from patterns across entire networks.</p>
+
+          <h2>What is a spike?</h2>
+          <p>When a neuron receives enough input, it produces an action potential, often called a spike. This is a
+            rapid
+            electrical signal that travels down the axon. Spikes are the basic output language of neurons.</p>
+
+          <blockquote>If cognition is computation, then spikes are one of the main signals carrying that computation
+            through the brain.</blockquote>
+
+          <h2>What happens at the synapse?</h2>
+          <p>When a spike reaches the end of an axon, it can trigger the release of neurotransmitters into a synapse,
+            which is the gap between neurons. These chemicals affect whether the next neuron becomes more or less
+            likely
+            to fire.</p>
+
+          <p>This is how information flows. A neuron does not pass on a thought in English. It passes on patterns of
+            electrical and chemical change.</p>
+
+          <h2>Why this matters for cognition</h2>
+          <p>Attention, memory, learning, and decision making all depend on coordinated neural signaling. If neurons
+            could not spike, synapses could not change, and networks could not adapt, cognition would not exist.</p>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Component</th>
+                  <th>Main role</th>
+                  <th>Why it matters</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Dendrites</td>
+                  <td>Receive input</td>
+                  <td>Collect signals from other neurons</td>
+                </tr>
+                <tr>
+                  <td>Cell body</td>
+                  <td>Integrate input</td>
+                  <td>Helps determine whether the neuron fires</td>
+                </tr>
+                <tr>
+                  <td>Axon</td>
+                  <td>Send output</td>
+                  <td>Carries action potentials to other cells</td>
+                </tr>
+                <tr>
+                  <td class="highlight">Synapse</td>
+                  <td class="highlight">Transfer signal</td>
+                  <td class="highlight">Allows communication and learning through changing connection strength</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>The technical side</h2>
+          <p>Once you understand neural signaling, the next step is modeling it. That is where mathematics,
+            programming,
+            and computational neuroscience come in. We can simulate neurons, estimate firing patterns, and test how
+            network dynamics might generate real cognition.</p>
+
+          <p>This is one reason I am interested in technical cognitive neuroscience. I do not just want to know which
+            brain area lights up. I want to understand how the underlying signals and network rules produce
+            intelligent
+            behavior.</p>
+          <p style="font-size: var(--text-sm); color: var(--color-text-faint);">Next: Article 4 — Biological vs
+            Artificial Neural Networks: Similar Name, Very Different System</p>
+        </div>
+      </div>
+    </div>
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToLastCard()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Back to card
+      </button>
+    </div>
+  </div>
+
+  <!-- ARTICLE: ANN -->
+  <div id="view-article-ann" class="article-view">
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToTop()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Home top
+      </button>
+    </div>
+    <div class="article-header">
+      <div class="container--narrow">
+        <div class="article-header-meta">
+          <span class="tag">AI vs Brain</span>
+          <span class="article-date">Article 4</span>
+        </div>
+        <h1 class="article-title">Biological vs Artificial Neural Networks: Similar Name, Very Different System</h1>
+        <p class="article-intro">Artificial neural networks borrowed the word "neural" from biology, but the systems
+          are still very different. The similarity is useful, but only up to a point.</p>
+      </div>
+    </div>
+
+    <div class="article-body">
+      <div class="container--narrow">
+        <div class="prose">
+          <p>One of the fastest ways to confuse yourself in this field is to assume that artificial neural networks
+            work like actual brains. They do not. The name creates the illusion of deep similarity, but most
+            artificial systems are crude simplifications compared with biological neural networks.</p>
+
+          <p>That does not make artificial neural networks useless. It just means you need to be precise. They are
+            inspired by the brain, not faithful copies of it.</p>
+
+          <h2>What they have in common</h2>
+          <p>Both systems process information through connected units. In the brain, these units are neurons. In AI,
+            they are mathematical nodes. In both cases, signals move through a network, get transformed, and produce
+            an output.</p>
+
+          <p>Both systems also learn by changing connection strength. In biology, synaptic strength changes through
+            plasticity. In artificial networks, weights are updated during training. That is the main reason the
+            analogy became popular in the first place.</p>
+
+          <blockquote>The overlap is real, but it is abstract. Artificial neural networks capture a rough idea of
+            distributed learning, not the full machinery of real brains.</blockquote>
+
+          <h2>What makes the brain different</h2>
+          <p>A biological neuron is a living cell. It has membranes, ion channels, neurotransmitters, noisy signaling,
+            changing chemical states, and complex timing effects. It is not just a number that receives inputs and
+            produces an output.</p>
+
+          <p>The brain also works with spikes, recurrence, feedback loops, multiple timescales, and massive energy
+            constraints. Real cognition emerges from this messy physical system. Artificial neural networks usually
+            ignore most of that complexity.</p>
+
+          <h2>What makes AI different</h2>
+          <p>Artificial neural networks are engineered for performance on a task. They are usually trained using
+            gradient descent and backpropagation, methods that are mathematically effective but not clearly how real
+            brains learn.</p>
+
+          <p>An artificial network can contain millions or billions of parameters, but that does not make it
+            biologically realistic. It just means it is good at optimizing patterns in data. Intelligence in AI is
+            often narrow, task-specific, and dependent on enormous training sets.</p>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Feature</th>
+                  <th>Biological neural network</th>
+                  <th>Artificial neural network</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Basic unit</td>
+                  <td>Living neuron</td>
+                  <td>Mathematical node</td>
+                </tr>
+                <tr>
+                  <td>Signal type</td>
+                  <td>Electrochemical spikes</td>
+                  <td>Numeric activations</td>
+                </tr>
+                <tr>
+                  <td>Learning</td>
+                  <td>Synaptic plasticity</td>
+                  <td>Weight updates</td>
+                </tr>
+                <tr>
+                  <td>Energy use</td>
+                  <td class="highlight">Extremely efficient</td>
+                  <td class="highlight">Often computationally expensive</td>
+                </tr>
+                <tr>
+                  <td>Main goal</td>
+                  <td>Adaptive survival and cognition</td>
+                  <td>Task optimization</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>Why the comparison still matters</h2>
+          <p>The comparison matters because each field can still help the other. Neuroscience can give AI better ideas
+            about memory, attention, efficiency, and learning. AI can give neuroscience useful modeling tools to test
+            hypotheses about cognition.</p>
+
+          <p>But lazy comparisons are dangerous. Saying "the brain is just a neural network" is shallow. Saying "AI
+            already works like the brain" is worse. Both claims hide more than they explain.</p>
+
+          <h2>What I take from this</h2>
+          <p>This topic matters to me because I am interested in the space between the two fields. I do not want to
+            study AI in isolation, and I do not want to study the brain only as description. I want to understand
+            where computational models genuinely explain cognition and where they fail.</p>
+
+          <p>That is the real value of comparing biological and artificial neural networks. The point is not to
+            pretend they are the same. The point is to learn exactly where the analogy helps, and where it breaks.</p>
+
+          <hr>
+          <p style="font-size: var(--text-sm); color: var(--color-text-faint);">Next: Article 5 — What Is Selective
+            Attention and Why Does the Brain Need It?</p>
+        </div>
+      </div>
+    </div>
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToLastCard()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Back to card
+      </button>
+    </div>
+  </div>
+
+  <!-- ARTICLE: ATTENTION -->
+  <div id="view-article-attention" class="article-view">
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToTop()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Home top
+      </button>
+    </div>
+    <div class="article-header">
+      <div class="container--narrow">
+        <div class="article-header-meta">
+          <span class="tag">Attention</span>
+          <span class="article-date">Article 5</span>
+        </div>
+        <h1 class="article-title">What Is Selective Attention and Why Does the Brain Need It?</h1>
+        <p class="article-intro">Your brain is flooded with more information than it can process at full depth.
+          Selective attention is the system that decides what gets priority and what gets ignored.</p>
+      </div>
+    </div>
+
+    <div class="article-body">
+      <div class="container--narrow">
+        <div class="prose">
+          <p>At any moment, your senses are taking in far more than you can consciously deal with. Sounds, colors,
+            faces, words, movement, memories, and internal thoughts are all competing at once. If the brain treated
+            everything as equally important, cognition would collapse into noise.</p>
+
+          <p>Selective attention solves that problem. It acts like a filtering and prioritization system, helping the
+            brain focus resources on what matters most right now.</p>
+
+          <h2>What selective attention means</h2>
+          <p>Selective attention is the process of focusing on one source of information while suppressing other
+            competing inputs. It does not mean the ignored information disappears completely. It means it gets less
+            processing, less access to awareness, and less influence on behavior.</p>
+
+          <p>For example, if you are reading a paragraph in a noisy room, your brain tries to prioritize the text in
+            front of you over background voices. That prioritization is attention at work.</p>
+
+          <blockquote>Attention is not just about noticing things. It is about deciding what deserves limited
+            processing power.</blockquote>
+
+          <h2>Why the brain needs it</h2>
+          <p>The brain has limited capacity. Perception, memory, and decision making all cost time and energy. Because
+            of that limit, the system has to choose. Attention helps prevent overload by allocating resources in a
+            targeted way.</p>
+
+          <p>This is why attention is tied to survival and performance. If you are crossing a road, tracking one
+            fast-moving car matters more than noticing every leaf on every tree. A good attention system increases
+            efficiency by reducing distraction.</p>
+
+          <h2>What gets selected</h2>
+          <p>Different things can guide attention. Sometimes it is driven by the external world, such as a sudden loud
+            sound or a flashing light. Sometimes it is driven by your goals, such as searching for one name in a long
+            list or looking for a friend in a crowd.</p>
+
+          <p>That gives us two broad forces: bottom-up attention, where something grabs you automatically, and
+            top-down attention, where you deliberately direct focus. Real life usually involves both.</p>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>What drives it</th>
+                  <th>Example</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Bottom-up</td>
+                  <td>External stimulus</td>
+                  <td>A sudden alarm sound pulls your focus</td>
+                </tr>
+                <tr>
+                  <td>Top-down</td>
+                  <td>Goal or intention</td>
+                  <td>You search for one word in a textbook page</td>
+                </tr>
+                <tr>
+                  <td class="highlight">Selective attention</td>
+                  <td class="highlight">Priority under limited capacity</td>
+                  <td class="highlight">Relevant information gets more processing than distractions</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>Attention and the Stroop effect</h2>
+          <p>The Stroop task makes this idea obvious. You are told to focus on ink color, but the word itself keeps
+            competing for attention. That conflict reveals something important: attention is not a simple on-off
+            switch. It is an active control process that has to resist interference.</p>
+
+          <p>When attention fails, distraction wins. When attention succeeds, the task-relevant signal stays in
+            control. The reaction time cost in Stroop is one way to measure how hard that control process has to work.
+          </p>
+
+          <h2>Why this matters in cognitive neuroscience</h2>
+          <p>Attention is not just a psychology topic. It is central to technical cognitive neuroscience because it
+            links behavior, brain systems, and computational models. If you want to understand perception, memory,
+            learning, or decision making, you have to understand what the brain selects and why.</p>
+
+          <p>That is one reason I care about this topic. Attention sits near the center of cognition. It tells us how
+            limited biological systems manage competing information without freezing under complexity.</p>
+
+          <hr>
+          <p style="font-size: var(--text-sm); color: var(--color-text-faint);">Next: Article 6 — Working Memory: The
+            Brain's Short-Term Scratch Pad</p>
+        </div>
+      </div>
+    </div>
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToLastCard()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Back to card
+      </button>
+    </div>
+  </div>
+  <!-- ARTICLE: MEMORY -->
+  <div id="view-article-memory" class="article-view">
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToTop()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Home top
+      </button>
+    </div>
+    <div class="article-header">
+      <div class="container--narrow">
+        <div class="article-header-meta">
+          <span class="tag">Memory</span>
+          <span class="article-date">Article 6</span>
+        </div>
+        <h1 class="article-title">Working Memory: The Brain's Short-Term Scratch Pad</h1>
+        <p class="article-intro">Working memory is the system that lets you hold and manipulate information for a few
+          seconds. Without it, reasoning, problem solving, and even reading a sentence would start to fall apart.</p>
+      </div>
+    </div>
+
+    <div class="article-body">
+      <div class="container--narrow">
+        <div class="prose">
+          <p>People often confuse working memory with memory in general. That is sloppy. Working memory is not your
+            full store of life experiences, and it is not the same as long-term memory. It is the limited mental
+            workspace you use right now.</p>
+
+          <p>If you read a phone number and keep it in mind for ten seconds, that is working memory. If you mentally
+            compare two ideas in a paragraph, that is working memory too. It is less like storage and more like
+            temporary active processing.</p>
+
+          <h2>What working memory does</h2>
+          <p>Working memory allows the brain to keep a small amount of information available while using it. That
+            matters because cognition is rarely just about receiving information. Most real thinking requires holding
+            something in mind while doing something else with it.</p>
+
+          <p>Mental math, sentence comprehension, following instructions, and planning all depend on this ability. If
+            the information disappears too early, the task breaks. If too much enters at once, performance drops.</p>
+
+          <blockquote>Working memory is not a passive shelf. It is an active workspace where information is briefly
+            maintained, updated, and manipulated.</blockquote>
+
+          <h2>Why it is limited</h2>
+          <p>The system has strict capacity limits. You cannot hold an unlimited number of items in a stable active
+            state. That is why people lose track of steps in a long instruction, forget the start of a sentence, or
+            make mistakes when too many demands compete at once.</p>
+
+          <p>This limit is not a design flaw. It reflects the fact that the brain has finite computational resources.
+            Working memory helps allocate those resources, but it cannot magically remove the bottleneck.</p>
+
+          <h2>Working memory is not the same as attention</h2>
+          <p>Attention and working memory are tightly linked, but they are not identical. Attention helps determine
+            what enters the system and what stays prioritized. Working memory is the temporary workspace that keeps
+            selected information available for use.</p>
+
+          <p>That is why distraction damages working memory so easily. If attention shifts away, the maintained
+            information can weaken or disappear. In practice, the two systems work together constantly.</p>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>System</th>
+                  <th>Main role</th>
+                  <th>Example</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Attention</td>
+                  <td>Selects what gets priority</td>
+                  <td>Focusing on the teacher's voice in a noisy class</td>
+                </tr>
+                <tr>
+                  <td>Working memory</td>
+                  <td>Holds and uses information briefly</td>
+                  <td>Keeping a formula in mind while solving a problem</td>
+                </tr>
+                <tr>
+                  <td class="highlight">Long-term memory</td>
+                  <td class="highlight">Stores information over time</td>
+                  <td class="highlight">Remembering what the formula means next week</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>Why this matters in cognitive neuroscience</h2>
+          <p>Working memory is central because it connects perception, attention, reasoning, and action. If you want
+            to model cognition seriously, you need some account of how information is briefly maintained while the
+            brain performs ongoing computations.</p>
+
+          <p>This also makes working memory important for AI and computational models. Any system that has to use
+            recent information to guide current behavior faces a version of the same problem. The question is not just
+            how to store information, but how to keep it active in a useful form.</p>
+
+          <h2>Why it matters for my path</h2>
+          <p>I care about working memory because it sits close to the heart of intelligent behavior. It is one of the
+            clearest examples of a limited biological system doing something powerful with constrained resources. That
+            makes it important both for neuroscience and for building better computational models.</p>
+
+          <p>Understanding working memory forces you to ask hard questions. What exactly is being maintained, where is
+            it represented, how stable is it, and how does the brain update it without losing control. Those are the
+            kinds of questions I want to keep following.</p>
+
+          <hr>
+          <p style="font-size: var(--text-sm); color: var(--color-text-faint);">Next: Article 7 — Neuroplasticity: How
+            the Brain Changes With Experience</p>
+        </div>
+      </div>
+    </div>
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToLastCard()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Back to card
+      </button>
+    </div>
+  </div>
+
+  <!-- ARTICLE: PLASTICITY -->
+  <div id="view-article-plasticity" class="article-view">
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToTop()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Home top
+      </button>
+    </div>
+    <div class="article-header">
+      <div class="container--narrow">
+        <div class="article-header-meta">
+          <span class="tag">Learning</span>
+          <span class="article-date">Article 7</span>
+        </div>
+        <h1 class="article-title">Neuroplasticity: How the Brain Changes With Experience</h1>
+        <p class="article-intro">The brain is not a fixed machine wired once and left unchanged. It is a dynamic
+          system that keeps adjusting its connections in response to experience, learning, and use.</p>
+      </div>
+    </div>
+
+    <div class="article-body">
+      <div class="container--narrow">
+        <div class="prose">
+          <p>A lot of people talk about the brain as if it comes with permanent hardware and nothing important changes
+            after childhood. That is false. The brain changes across development, training, injury, and daily
+            experience. That capacity for change is called neuroplasticity.</p>
+
+          <p>Plasticity does not mean the brain can become anything at any time. That is motivational nonsense. It
+            means neural systems can adapt, reorganize, and strengthen some patterns while weakening others.</p>
+
+          <h2>What neuroplasticity means</h2>
+          <p>Neuroplasticity is the brain's ability to change its structure or function in response to experience.
+            Some of those changes happen at the level of synapses, where connections between neurons become stronger
+            or weaker. Some happen at the level of larger networks, where patterns of activity and coordination shift
+            over time.</p>
+
+          <p>This is why practice matters. Repeated use of a skill can alter the efficiency of the underlying neural
+            circuits. The more a network is engaged in a useful way, the more the system can tune itself around that
+            demand.</p>
+
+          <blockquote>Learning is not just something the brain does. Learning physically changes the brain that did
+            it.</blockquote>
+
+          <h2>Why change is necessary</h2>
+          <p>A fixed brain would be a bad design. Environments change, goals change, and the body changes. If neural
+            systems could not adapt, you would not learn language, improve at problem solving, recover from mistakes,
+            or adjust to new conditions.</p>
+
+          <p>Plasticity makes memory and skill possible. It is one of the basic reasons experience can leave a lasting
+            trace rather than disappearing the moment it ends.</p>
+
+          <h2>Different kinds of plasticity</h2>
+          <p>Some changes are short term, such as temporary shifts in attention or recent use effects. Others are long
+            term, such as the durable changes involved in learning a language, mastering an instrument, or building a
+            stable habit. Not all plasticity is dramatic. Much of it is gradual and distributed.</p>
+
+          <p>Plasticity also works in both helpful and harmful directions. Good practice can sharpen a skill, but
+            repeated distraction can also reinforce bad patterns. The brain adapts to what you repeatedly do, not to
+            what you claim to value.</p>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>What changes</th>
+                  <th>Example</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Synaptic plasticity</td>
+                  <td>Strength of connections</td>
+                  <td>Repeated practice strengthens a pathway</td>
+                </tr>
+                <tr>
+                  <td>Network plasticity</td>
+                  <td>Coordination across regions</td>
+                  <td>Training shifts large-scale brain activity patterns</td>
+                </tr>
+                <tr>
+                  <td class="highlight">Behavior-driven plasticity</td>
+                  <td class="highlight">Function changes with repeated use</td>
+                  <td class="highlight">Attention and memory improve through structured training</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>Plasticity and identity</h2>
+          <p>This idea matters because it changes how you think about ability. Skill is not only a fixed trait you
+            either have or do not have. Biology sets constraints, yes, but experience still shapes the system.
+            Repeated effort can produce real neural consequences over time.</p>
+
+          <p>That does not justify fantasy thinking. You cannot ignore limits, and you cannot brute force every
+            outcome. But you also cannot hide behind the excuse that nothing meaningful changes. That is just
+            intellectual laziness dressed up as realism.</p>
+
+          <h2>Why this matters for cognitive neuroscience</h2>
+          <p>Plasticity is central because it connects learning, memory, adaptation, and recovery. Any serious account
+            of cognition has to explain not only how the brain works now, but how it becomes different after new
+            experience.</p>
+
+          <p>This is one reason I care about it. If the brain changes with use, then the study of cognition is not
+            only about static mechanisms. It is also about how those mechanisms are shaped, updated, and reorganized
+            over time.</p>
+
+          <hr>
+          <p style="font-size: var(--text-sm); color: var(--color-text-faint);">Next: Article 8 — Predictive
+            Processing: Is the Brain a Prediction Machine?</p>
+        </div>
+      </div>
+    </div>
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToLastCard()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Back to card
+      </button>
+    </div>
+  </div>
+
+  <!-- ARTICLE: PREDICTION -->
+  <div id="view-article-prediction" class="article-view">
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToTop()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Home top
+      </button>
+    </div>
+    <div class="article-header">
+      <div class="container--narrow">
+        <div class="article-header-meta">
+          <span class="tag">Theory</span>
+          <span class="article-date">Article 8</span>
+        </div>
+        <h1 class="article-title">Predictive Processing: Is the Brain a Prediction Machine?</h1>
+        <p class="article-intro">One influential idea in neuroscience says the brain is not mainly reacting to the
+          world after the fact. It is constantly generating predictions and then updating them when reality disagrees.
+        </p>
+      </div>
+    </div>
+
+    <div class="article-body">
+      <div class="container--narrow">
+        <div class="prose">
+          <p>Most people imagine perception as a simple pipeline. The world sends information in, the brain receives
+            it, and then you become aware of what is out there. Predictive processing challenges that picture. It
+            argues that the brain is actively guessing all the time.</p>
+
+          <p>In this view, the brain builds internal models of the world and uses them to predict incoming sensory
+            input. What you perceive is shaped not only by the data arriving at your senses, but also by what your
+            brain expected to find.</p>
+
+          <h2>What the theory claims</h2>
+          <p>Predictive processing says the brain is constantly trying to minimize prediction error. A prediction
+            error is the gap between what the brain expected and what actually arrived. If the prediction is good,
+            less correction is needed. If the prediction is bad, the model has to be updated.</p>
+
+          <p>This turns perception into a loop, not a one-way feed. The brain sends expectations downward and receives
+            error signals upward. Cognition becomes a process of continuous model revision.</p>
+
+          <blockquote>Under predictive processing, perception is not passive reading. It is controlled guessing
+            corrected by evidence.</blockquote>
+
+          <h2>Why this idea is powerful</h2>
+          <p>This framework helps explain why context matters so much. The same stimulus can be interpreted
+            differently depending on what came before it, what you expect, and what the current task demands. The
+            brain is not waiting neutrally for raw facts. It is trying to stay one step ahead.</p>
+
+          <p>It also helps explain speed and efficiency. If the brain had to build every perception from scratch,
+            cognition would be slower and more expensive. Prediction lets the system prepare in advance and focus on
+            what is surprising.</p>
+
+          <h2>Where prediction shows up</h2>
+          <p>You can see this logic in perception, movement, language, and attention. When you read a sentence, your
+            brain anticipates likely words. When you catch a ball, your motor system predicts where it will be. When
+            something violates expectation, it grabs processing resources fast.</p>
+
+          <p>That does not prove predictive processing explains everything. Some people stretch the theory too far and
+            use it as a grand answer to every problem in neuroscience. That is where the idea becomes weak and vague.
+          </p>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Component</th>
+                  <th>Role</th>
+                  <th>Simple example</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Prediction</td>
+                  <td>Expected sensory pattern</td>
+                  <td>You expect the next word in a sentence</td>
+                </tr>
+                <tr>
+                  <td>Input</td>
+                  <td>Actual incoming signal</td>
+                  <td>The next word appears</td>
+                </tr>
+                <tr>
+                  <td class="highlight">Prediction error</td>
+                  <td class="highlight">Mismatch that drives updating</td>
+                  <td class="highlight">The word is unexpected, so processing spikes</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>Why people debate it</h2>
+          <p>The theory is appealing because it is broad and mathematically elegant. But that is also the risk. A
+            framework that explains too much can become difficult to test sharply. If every result can be re-described
+            as prediction error, then the theory risks turning into a slogan rather than a precise model.</p>
+
+          <p>So the right attitude is neither blind excitement nor lazy dismissal. The question is not whether
+            prediction matters. Clearly it does. The real question is how far this framework can go before it stops
+            giving specific, testable explanations.</p>
+
+          <h2>Why this matters for my path</h2>
+          <p>I care about predictive processing because it sits near the intersection of neuroscience, computation,
+            and theory. It tries to explain cognition using formal ideas about models, inference, and updating, which
+            is exactly the kind of bridge I find interesting.</p>
+
+          <p>It also forces a useful discipline. You cannot just say the brain predicts things and stop there. You
+            have to ask what is represented, what gets updated, what the error signal means, and how the model could
+            be tested. That is where the serious work begins.</p>
+
+          <hr>
+          <p style="font-size: var(--text-sm); color: var(--color-text-faint);">Next: Article 9 — How fMRI Shows Which
+            Brain Areas Are Active</p>
+        </div>
+      </div>
+    </div>
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToLastCard()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Back to card
+      </button>
+    </div>
+  </div>
+
+  <!-- ARTICLE: FMRI -->
+  <div id="view-article-fmri" class="article-view">
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToTop()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Home top
+      </button>
+    </div>
+    <div class="article-header">
+      <div class="container--narrow">
+        <div class="article-header-meta">
+          <span class="tag">Methods</span>
+          <span class="article-date">Article 9</span>
+        </div>
+        <h1 class="article-title">How fMRI Shows Which Brain Areas Are Active</h1>
+        <p class="article-intro">fMRI is one of the most famous tools in cognitive neuroscience, but most people
+          misunderstand what it actually measures. It does not read thoughts directly. It tracks changes in blood
+          oxygen that correlate with neural activity.</p>
+      </div>
+    </div>
+
+    <div class="article-body">
+      <div class="container--narrow">
+        <div class="prose">
+          <p>People love colorful brain scans because they look precise and dramatic. That is exactly why you need to
+            be careful with them. fMRI is useful, but it is an indirect method, and if you do not understand that, you
+            will overclaim fast.</p>
+
+          <h2>What fMRI measures</h2>
+          <p>fMRI stands for functional magnetic resonance imaging. In most cognitive neuroscience studies, it
+            measures the BOLD signal, short for blood-oxygen-level-dependent signal. The basic idea is simple. When a
+            brain region becomes more active, local blood flow and oxygen use change, and the scanner detects that
+            change.</p>
+
+          <p>This means fMRI is not measuring neurons firing in real time. It is measuring a delayed vascular response
+            linked to neural activity. That distinction matters because blood flow is only a proxy, not the
+            computation itself.</p>
+
+          <blockquote>fMRI does not directly record thought. It measures a blood-based signal that follows neural
+            activity.</blockquote>
+
+          <h2>Why researchers use it</h2>
+          <p>The major strength of fMRI is spatial resolution. It can show which parts of the brain are more involved
+            in one task than another, often with much better anatomical detail than methods like EEG. That makes it
+            useful when the question is about where processing is happening.</p>
+
+          <p>For example, a researcher might compare brain activity while a person looks at faces versus houses, or
+            while solving an easy task versus a hard one. If one condition reliably produces stronger BOLD responses
+            in a region, that region becomes part of the explanation.</p>
+
+          <h2>What the scan process looks like</h2>
+          <p>The participant lies inside a large MRI scanner and performs tasks while the machine collects repeated
+            brain images over time. Researchers then compare patterns across conditions and use statistical models to
+            estimate where signal changes are systematically related to the task.</p>
+
+          <p>This is why experimental design matters so much. A bad task gives you bad interpretation, even if the
+            scanner is expensive and the images look impressive.</p>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Feature</th>
+                  <th>fMRI does well</th>
+                  <th>fMRI does poorly</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Spatial detail</td>
+                  <td>Locating activity across brain regions</td>
+                  <td>Cannot prove a region is the only cause</td>
+                </tr>
+                <tr>
+                  <td>Timing</td>
+                  <td>Tracking slow changes over seconds</td>
+                  <td>Too slow for millisecond neural events</td>
+                </tr>
+                <tr>
+                  <td class="highlight">Interpretation</td>
+                  <td class="highlight">Comparing task conditions</td>
+                  <td class="highlight">Does not directly decode thoughts by itself</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>Its main limitation</h2>
+          <p>The biggest weakness is timing. Neural firing happens on the order of milliseconds, but the BOLD response
+            rises and falls over seconds. So fMRI is bad at telling you the exact sequence of fast cognitive
+            operations.</p>
+
+          <p>This is why no serious person should treat fMRI as a magical mind-reading machine. It gives useful
+            evidence about brain involvement, but only when combined with careful tasks, statistics, and modest
+            interpretation.</p>
+
+          <h2>Why this matters for cognitive neuroscience</h2>
+          <p>fMRI matters because it helps connect mental functions to brain systems. It lets researchers test whether
+            attention, memory, language, or decision making recruit distinct regions or overlapping networks.</p>
+
+          <p>It also matters because it teaches an important scientific habit. A beautiful image is not an
+            explanation. You still need a strong task, a clear hypothesis, and a model that links brain activity to
+            behavior.</p>
+
+          <hr>
+          <p style="font-size: var(--text-sm); color: var(--color-text-faint);">Next: Article 10 — EEG and Time: How
+            We Track Brain Activity Millisecond by Millisecond</p>
+        </div>
+      </div>
+    </div>
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToLastCard()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Back to card
+      </button>
+    </div>
+  </div>
+
+  <!-- ARTICLE: EEG -->
+  <div id="view-article-eeg" class="article-view">
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToTop()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Home top
+      </button>
+    </div>
+    <div class="article-header">
+      <div class="container--narrow">
+        <div class="article-header-meta">
+          <span class="tag">Methods</span>
+          <span class="article-date">Article 10</span>
+        </div>
+        <h1 class="article-title">EEG and Time: How We Track Brain Activity Millisecond by Millisecond</h1>
+        <p class="article-intro">If fMRI is strong at showing where activity happens, EEG is strong at showing when it
+          happens. That makes it one of the most useful tools for studying the timing of attention, perception, and
+          decision making.</p>
+      </div>
+    </div>
+
+    <div class="article-body">
+      <div class="container--narrow">
+        <div class="prose">
+          <p>One of the central problems in cognitive neuroscience is timing. Mental processes unfold fast, often in a
+            few hundred milliseconds. If your method is too slow, you miss the sequence. EEG matters because it can
+            track brain activity on the timescale where cognition actually happens.</p>
+
+          <h2>What EEG measures</h2>
+          <p>EEG stands for electroencephalography. It records electrical activity from the scalp using multiple
+            electrodes placed across the head. These signals reflect the summed activity of large populations of
+            neurons, especially synchronized activity in cortical pyramidal cells.</p>
+
+          <p>This gives EEG excellent temporal resolution. Researchers can observe changes unfolding millisecond by
+            millisecond after a stimulus appears. That is exactly why EEG is so useful for questions about processing
+            order.</p>
+
+          <blockquote>EEG is not powerful because it shows you pretty brain pictures. It is powerful because it
+            captures timing with extreme precision.</blockquote>
+
+          <h2>What researchers use it for</h2>
+          <p>EEG is widely used to study perception, attention, language, memory, and decision making. A researcher
+            can present a stimulus, such as a sound, image, or word, and then examine how the electrical signal
+            changes over time after that event.</p>
+
+          <p>This is often done through event-related potentials, or ERPs. These are average brain responses
+            time-locked to a repeated event. Different ERP components can be linked to stages of sensory processing,
+            attention allocation, conflict detection, or error monitoring.</p>
+
+          <h2>Its biggest strength</h2>
+          <p>The main advantage of EEG is temporal precision. If you want to know whether the brain distinguishes two
+            stimuli at 100 milliseconds versus 400 milliseconds, EEG can help answer that. fMRI usually cannot.</p>
+
+          <p>This makes EEG ideal for studying fast cognitive steps, such as when attention is captured, when a
+            prediction is violated, or when an error is detected.</p>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Feature</th>
+                  <th>EEG does well</th>
+                  <th>EEG does poorly</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Timing</td>
+                  <td>Tracks activity across milliseconds</td>
+                  <td>Cannot localize deep sources precisely</td>
+                </tr>
+                <tr>
+                  <td>Task analysis</td>
+                  <td>Shows sequence of processing stages</td>
+                  <td>Signals are noisy and need averaging</td>
+                </tr>
+                <tr>
+                  <td class="highlight">Best use</td>
+                  <td class="highlight">Studying when cognitive events happen</td>
+                  <td class="highlight">Not ideal for clean anatomical mapping</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>Its main limitation</h2>
+          <p>The weakness of EEG is spatial resolution. Signals recorded at the scalp are blurred mixtures of activity
+            from many sources, so it is difficult to pinpoint exactly where in the brain a signal came from. That is
+            the price of measuring timing so well.</p>
+
+          <p>This is why EEG and fMRI are often treated as complementary tools. One is stronger for time. The other is
+            stronger for location. Serious cognitive neuroscience uses the right method for the right question,
+            instead of pretending one tool solves everything.</p>
+
+          <h2>Why this matters for cognitive neuroscience</h2>
+          <p>EEG matters because cognition is dynamic. Perception, attention, and decisions are not static states
+            sitting in the brain. They are unfolding processes. To study them properly, you need a method that can
+            resolve that flow.</p>
+
+          <p>I care about EEG for exactly that reason. It moves the question from vague brain activation to precise
+            temporal structure. That is much closer to the level where computational explanations can start becoming
+            real.</p>
+
+          <hr>
+          <p style="font-size: var(--text-sm); color: var(--color-text-faint);">Next: Article 11 — How Machine
+            Learning Can Help Us Study the Brain</p>
+        </div>
+      </div>
+    </div>
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToLastCard()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Back to card
+      </button>
+    </div>
+  </div>
+
+  <!-- ARTICLE: ML BRAIN -->
+  <div id="view-article-learning" class="article-view">
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToTop()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Home top
+      </button>
+    </div>
+    <div class="article-header">
+      <div class="container--narrow">
+        <div class="article-header-meta">
+          <span class="tag">AI and Brain</span>
+          <span class="article-date">Article 11</span>
+        </div>
+        <h1 class="article-title">How Machine Learning Can Help Us Study the Brain</h1>
+        <p class="article-intro">Machine learning is not just for building chatbots or image classifiers. In cognitive
+          neuroscience, it can help analyze neural data, find patterns humans would miss, and test computational ideas
+          about how the brain works.</p>
+      </div>
+    </div>
+
+    <div class="article-body">
+      <div class="container--narrow">
+        <div class="prose">
+          <p>A lot of people hear machine learning and immediately think of hype, startups, or automation. That is
+            shallow thinking. Machine learning is also a serious scientific tool. It can help us study the brain by
+            detecting structure in complex data and by building models that make testable predictions.</p>
+
+          <h2>Why brain data needs better tools</h2>
+          <p>Brain data is messy, high-dimensional, and noisy. EEG has many channels over time. fMRI has thousands of
+            voxels. Behavioral experiments can produce subtle patterns across many conditions. Simple averages help,
+            but they often miss richer structure.</p>
+
+          <p>Machine learning becomes useful when the data is too large or too complex for crude inspection. It can
+            classify patterns, reduce dimensionality, estimate latent structure, and predict outcomes from data in a
+            more systematic way.</p>
+
+          <blockquote>Machine learning matters in neuroscience because the brain produces complex data, and complex
+            data needs sharper tools.</blockquote>
+
+          <h2>How it helps in practice</h2>
+          <p>Researchers use machine learning to decode information from neural signals, predict behavior from brain
+            activity, cluster patterns across subjects, and identify which features matter most. For example, a
+            classifier might learn to distinguish whether a person was viewing faces or objects from patterns of fMRI
+            activity.</p>
+
+          <p>That does not mean the model understands the brain in a deep sense. It means the data contains enough
+            reliable structure for the algorithm to separate one condition from another. That alone can still be
+            scientifically useful.</p>
+
+          <h2>Prediction is not explanation</h2>
+          <p>This is where people get sloppy. A model that predicts well is not automatically a model that explains
+            well. If a neural network classifies brain states accurately, that tells you something important, but not
+            everything. You still need to ask what the model learned and whether it maps onto real cognitive
+            mechanisms.</p>
+
+          <p>Good science does not stop at accuracy. It asks whether the model captures the right variables, the right
+            structure, and the right causal story.</p>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Use</th>
+                  <th>What ML can do</th>
+                  <th>Main caution</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Classification</td>
+                  <td>Separate brain states or task conditions</td>
+                  <td>Accuracy alone does not explain mechanism</td>
+                </tr>
+                <tr>
+                  <td>Prediction</td>
+                  <td>Estimate behavior or outcomes from data</td>
+                  <td>May overfit if poorly tested</td>
+                </tr>
+                <tr>
+                  <td class="highlight">Scientific value</td>
+                  <td class="highlight">Reveal hidden structure in complex data</td>
+                  <td class="highlight">Needs interpretation, not blind trust</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>Why this matters for my path</h2>
+          <p>This topic matters to me because it sits exactly at the border I care about, AI and cognitive
+            neuroscience. I do not want to use machine learning as empty branding. I want to use it as a rigorous tool
+            for modeling cognition and understanding brain data better.</p>
+
+          <p>That also means being honest about its limits. Machine learning can help study the brain, but it cannot
+            replace theory. If you have strong algorithms and weak questions, you still get weak science.</p>
+
+          <hr>
+          <p style="font-size: var(--text-sm); color: var(--color-text-faint);">Next: Article 12 — Decision Making in
+            the Brain: From Evidence to Choice</p>
+        </div>
+      </div>
+    </div>
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToLastCard()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Back to card
+      </button>
+    </div>
+  </div>
+
+  <!-- ARTICLE: DECISION -->
+  <div id="view-article-decision" class="article-view">
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToTop()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Home top
+      </button>
+    </div>
+    <div class="article-header">
+      <div class="container--narrow">
+        <div class="article-header-meta">
+          <span class="tag">Decision</span>
+          <span class="article-date">Article 12</span>
+        </div>
+        <h1 class="article-title">Decision Making in the Brain: From Evidence to Choice</h1>
+        <p class="article-intro">A decision can feel instant, but the brain usually builds it step by step. It gathers
+          evidence, weighs alternatives, and commits to an action when enough information has accumulated.</p>
+      </div>
+    </div>
+
+    <div class="article-body">
+      <div class="container--narrow">
+        <div class="prose">
+          <p>People talk about decisions as if they appear from nowhere. That is lazy thinking. In many situations,
+            the brain is doing a gradual computation. It samples information, integrates it over time, and shifts
+            toward one choice as evidence builds.</p>
+
+          <h2>Decision making is a process</h2>
+          <p>In cognitive neuroscience, decision making is often studied as evidence accumulation. The brain receives
+            noisy input from the world, updates internal estimates, and eventually crosses a threshold that produces a
+            choice. That threshold can be reached quickly or slowly depending on the quality of the evidence and the
+            urgency of the task.</p>
+
+          <p>This is why reaction times vary. A hard decision is not just a slower version of an easy one. It often
+            reflects weaker evidence, stronger conflict, or a higher requirement before commitment.</p>
+
+          <blockquote>A choice is often the endpoint of an accumulation process, not a magic moment of pure will.
+          </blockquote>
+
+          <h2>What counts as evidence</h2>
+          <p>Evidence can be visual, auditory, remembered, or internally generated. If you are judging which direction
+            a set of moving dots is drifting, the brain collects sensory evidence from the stimulus. If you are
+            choosing between two answers on a test, the evidence may come from memory strength, confidence, and
+            elimination of wrong options.</p>
+
+          <p>The exact content changes across tasks, but the basic logic stays similar. Information arrives. Noise
+            interferes. The system keeps updating until it reaches enough certainty to act.</p>
+
+          <h2>Why models matter here</h2>
+          <p>Decision making is one of the best areas for computational modeling. Researchers can write mathematical
+            models that describe how evidence accumulates over time and then compare those predictions with real
+            behavior and neural data. This is where cognition becomes measurable instead of vague.</p>
+
+          <p>One important idea is that the brain may trade speed for accuracy. If you lower the threshold, choices
+            happen faster but with more errors. If you raise it, responses slow down but become more reliable.</p>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Part</th>
+                  <th>Role</th>
+                  <th>Effect on behavior</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Evidence</td>
+                  <td>Information favoring one option</td>
+                  <td>Stronger evidence speeds decisions</td>
+                </tr>
+                <tr>
+                  <td>Noise</td>
+                  <td>Random variability in input or processing</td>
+                  <td>Makes choices less stable</td>
+                </tr>
+                <tr>
+                  <td class="highlight">Threshold</td>
+                  <td class="highlight">Point where commitment happens</td>
+                  <td class="highlight">Controls speed versus accuracy</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>Why this matters for neuroscience</h2>
+          <p>Decision making links perception, memory, action, and computation in one framework. It is not only about
+            what people choose. It is about how the brain transforms uncertain information into committed behavior.
+          </p>
+
+          <p>This matters to me because it shows what serious cognitive neuroscience can be. You can take something
+            that feels abstract, choice, and break it into measurable variables like evidence, time, conflict, and
+            threshold. That is the kind of bridge between mind and mechanism that I actually care about.</p>
+
+          <hr>
+          <p style="font-size: var(--text-sm); color: var(--color-text-faint);">Next: Article 13 — Can We Study
+            Consciousness Scientifically?</p>
+        </div>
+      </div>
+    </div>
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToLastCard()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Back to card
+      </button>
+    </div>
+  </div>
+
+  <!-- ARTICLE: CONSCIOUSNESS -->
+  <div id="view-article-consciousness" class="article-view">
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToTop()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Home top
+      </button>
+    </div>
+    <div class="article-header">
+      <div class="container--narrow">
+        <div class="article-header-meta">
+          <span class="tag">Consciousness</span>
+          <span class="article-date">Article 13</span>
+        </div>
+        <h1 class="article-title">Can We Study Consciousness Scientifically?</h1>
+        <p class="article-intro">Consciousness is one of the hardest topics in neuroscience, but hard does not mean
+          impossible. The real question is not whether consciousness feels mysterious. The real question is whether
+          parts of it can be studied with clear experiments and measurable evidence.</p>
+      </div>
+    </div>
+
+    <div class="article-body">
+      <div class="container--narrow">
+        <div class="prose">
+          <p>People usually make one of two bad moves with consciousness. They either turn it into magic, or they
+            pretend it is already solved. Both positions are weak. Consciousness is difficult because it is
+            subjective, but that does not block scientific work completely.</p>
+
+          <h2>What makes consciousness hard</h2>
+          <p>The core problem is simple to state. Consciousness is private. I can directly access my own experience,
+            but I cannot directly inspect yours. Science usually prefers public measurements, so this creates a real
+            challenge.</p>
+
+          <p>That is why researchers rely on indirect methods. They compare reported awareness with brain activity,
+            behavior, attention, sleep, anesthesia, and perceptual conditions. The goal is not to measure pure
+            experience with a ruler. The goal is to identify the neural and computational conditions that track
+            conscious access.</p>
+
+          <blockquote>Consciousness is scientifically hard, but hard is not the same as untouchable.</blockquote>
+
+          <h2>What scientists actually study</h2>
+          <p>Researchers often study conscious perception rather than consciousness in the most general philosophical
+            sense. For example, they ask when a stimulus is seen versus unseen, when a person becomes aware of a
+            sound, or what brain activity changes when awareness is lost during sleep or anesthesia.</p>
+
+          <p>This is a smarter approach than making huge abstract claims. If you can isolate conditions under which
+            conscious awareness appears or disappears, you can start building testable theories instead of just
+            debating definitions forever.</p>
+
+          <h2>What the evidence looks like</h2>
+          <p>Evidence comes from many directions, EEG timing, fMRI patterns, lesion studies, anesthesia research, and
+            careful behavioral reports. None of these alone solves the problem. But together they help narrow the
+            space of serious explanations.</p>
+
+          <p>Some theories emphasize global broadcasting across the brain. Others emphasize integrated information or
+            recurrent processing. The important thing is not memorizing theory names like a parrot. The important
+            thing is asking what each theory predicts and whether those predictions can actually fail.</p>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Question</th>
+                  <th>Scientific approach</th>
+                  <th>Main limit</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Was the stimulus consciously seen?</td>
+                  <td>Use report, behavior, and neural measures</td>
+                  <td>Reports are indirect</td>
+                </tr>
+                <tr>
+                  <td>What changes with loss of awareness?</td>
+                  <td>Compare wakefulness, sleep, and anesthesia</td>
+                  <td>Many brain systems change at once</td>
+                </tr>
+                <tr>
+                  <td class="highlight">Can consciousness be studied?</td>
+                  <td class="highlight">Partly, through measurable correlates and theory testing</td>
+                  <td class="highlight">Subjective experience is still not directly observable</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>Where people fool themselves</h2>
+          <p>A lot of bad thinking enters here. Some people assume mystery means science must stop. Others assume that
+            finding a neural correlate means the whole problem is finished. Neither is serious. Correlation is not
+            full explanation, but it is still progress.</p>
+
+          <p>If you want to think clearly, stop demanding total answers before accepting partial ones. Science often
+            advances by narrowing confusion, not by erasing it in one dramatic leap.</p>
+
+          <h2>Why this matters for my path</h2>
+          <p>This topic matters because it forces intellectual discipline. It punishes vague language, empty
+            philosophy, and fake certainty. If I want to study cognition seriously, I need to learn how to work on
+            hard questions without turning them into slogans.</p>
+
+          <p>Consciousness is exactly that kind of question. It is difficult enough to stay interesting, but still
+            structured enough to support real experiments, real models, and real arguments.</p>
+
+          <hr>
+          <p style="font-size: var(--text-sm); color: var(--color-text-faint);">Next: Article 14 — Why Python Matters
+            in Cognitive Neuroscience</p>
+        </div>
+      </div>
+    </div>
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToLastCard()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Back to card
+      </button>
+    </div>
+  </div>
+
+  <!-- ARTICLE: PYTHON NEURO -->
+  <div id="view-article-python-neuro" class="article-view">
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToTop()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Home top
+      </button>
+    </div>
+    <div class="article-header">
+      <div class="container--narrow">
+        <div class="article-header-meta">
+          <span class="tag">Python</span>
+          <span class="article-date">Article 14</span>
+        </div>
+        <h1 class="article-title">Why Python Matters in Cognitive Neuroscience</h1>
+        <p class="article-intro">Python is not just a coding language on the side. In cognitive neuroscience, it is
+          one of the main tools for analyzing data, building models, and turning messy experiments into something you
+          can actually test.</p>
+      </div>
+    </div>
+
+    <div class="article-body">
+      <div class="container--narrow">
+        <div class="prose">
+          <p>If you want to do serious work in cognitive neuroscience, you cannot stay at the level of reading papers
+            and talking in theory. You need to handle data. Python is useful because it lets you clean data, analyze
+            results, visualize patterns, and build computational models in one place.</p>
+
+          <h2>Why it matters</h2>
+          <p>Brain and behavior data are rarely tidy. Reaction times have outliers. EEG data has noise. fMRI data has
+            huge matrices. Python helps you manage all of that without getting trapped in manual spreadsheet work that
+            breaks the moment the dataset gets bigger.</p>
+
+          <p>This matters because neuroscience is increasingly computational. If you cannot process data yourself, you
+            depend too much on other people’s pipelines. That limits how deeply you can understand your own results.
+          </p>
+
+          <blockquote>Python gives you control over the data, not just a finished summary of it.</blockquote>
+
+          <h2>What you can do with it</h2>
+          <p>With Python, you can load CSV files, compute means and standard deviations, run t-tests, make graphs, fit
+            models, and automate repetitive steps. Libraries like NumPy, pandas, matplotlib, seaborn, SciPy, and
+            scikit-learn are especially useful for neuroscience work.</p>
+
+          <p>That means Python is not extra. It is part of the workflow. It helps you go from raw observations to
+            actual evidence.</p>
+
+          <h2>Why it beats manual work</h2>
+          <p>Manual analysis is slow and easy to mess up. Python lets you write a clear script that you can reuse,
+            inspect, and improve. If your method changes, you update the code once instead of repeating everything by
+            hand.</p>
+
+          <p>That is a huge advantage in research. Reproducibility matters. Code makes your process easier to check
+            and less likely to drift into error.</p>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Use</th>
+                  <th>Why Python helps</th>
+                  <th>Example</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Data cleaning</td>
+                  <td>Removes errors and formats data fast</td>
+                  <td>Fix reaction time files</td>
+                </tr>
+                <tr>
+                  <td>Analysis</td>
+                  <td>Runs calculations and statistics</td>
+                  <td>Compare Stroop conditions</td>
+                </tr>
+                <tr>
+                  <td class="highlight">Modeling</td>
+                  <td class="highlight">Builds computational explanations</td>
+                  <td class="highlight">Simulate attention or decision making</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>Why this matters for my path</h2>
+          <p>I am interested in cognitive neuroscience because I want to understand how the brain computes. Python is
+            the bridge that makes that possible in practice. It helps connect experiments, data, and models instead of
+            leaving them as separate ideas.</p>
+
+          <p>That is why I keep learning it. Not because coding is trendy. Because without it, I would be guessing
+            instead of analyzing.</p>
+
+          <hr>
+          <p style="font-size: var(--text-sm); color: var(--color-text-faint);">Next: Article 15 —Where I Want to Go
+            in This Field</p>
+        </div>
+      </div>
+    </div>
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToLastCard()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Back to card
+      </button>
+    </div>
+  </div>
+
+  <!-- ARTICLE: PATH FORWARD -->
+  <div id="view-article-path-forward" class="article-view">
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToTop()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Home top
+      </button>
+    </div>
+    <div class="article-header">
+      <div class="container--narrow">
+        <div class="article-header-meta">
+          <span class="tag">Reflection</span>
+          <span class="article-date">Article 15</span>
+        </div>
+        <h1 class="article-title">Where I Want to Go in This Field</h1>
+        <p class="article-intro">This blog is not the finish line. It is a starting point. I want to move from
+          curiosity into real technical work in cognitive neuroscience, computation, and brain-centered AI.</p>
+      </div>
+    </div>
+
+    <div class="article-body">
+      <div class="container--narrow">
+        <div class="prose">
+          <p>I did not write these articles just to fill a website. I wrote them to force clarity. It is easy to say
+            you are interested in the brain. It is harder to define what you actually want to do with that interest.
+          </p>
+
+          <h2>What I care about most</h2>
+          <p>I care about how cognition can be studied with rigor. Attention, memory, decision making, learning, and
+            consciousness are interesting on their own, but I am most drawn to the point where those topics meet
+            computation. I want to understand not only what the brain does, but how it does it.</p>
+
+          <p>That is why this field fits me. It combines neuroscience, psychology, mathematics, data, and code. It
+            demands more than opinion. It demands models, evidence, and technical skill.</p>
+
+          <blockquote>I do not want to stay at the level of interest. I want to build the skill to do real work in the
+            field.</blockquote>
+
+          <h2>What I want to build</h2>
+          <p>In the long run, I want to work on computational models of cognition and brain function. I want to study
+            systems that can explain behavior, connect to neural data, and possibly inform better AI. That is the kind
+            of work that feels serious enough to matter.</p>
+
+          <p>I am not interested in vague inspiration. I want practical competence. That means learning Python
+            properly, strengthening math and statistics, understanding experimental design, and getting comfortable
+            with how cognitive neuroscience research is actually done.</p>
+
+          <h2>What I still need</h2>
+          <p>I still need depth. More coding skill. Better analytical thinking. Better command of scientific reading.
+            Stronger discipline. Interest alone is cheap. If I want to belong in this field, I need the kind of
+            consistency that survives boredom and difficulty.</p>
+
+          <p>This is the part most people avoid. They like the identity of being interested in something difficult,
+            but they avoid the daily work that makes that claim real. I do not want to stay in that trap.</p>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Area</th>
+                  <th>What I need to improve</th>
+                  <th>Why it matters</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Programming</td>
+                  <td>Python, data analysis, reproducible workflows</td>
+                  <td>Needed for experiments and models</td>
+                </tr>
+                <tr>
+                  <td>Quantitative skill</td>
+                  <td>Math, statistics, computational thinking</td>
+                  <td>Needed to reason clearly with data</td>
+                </tr>
+                <tr>
+                  <td class="highlight">Research direction</td>
+                  <td class="highlight">Cognitive neuroscience with computation and AI</td>
+                  <td class="highlight">This is the path I want to pursue seriously</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>What comes next</h2>
+          <p>The next step is simple, even if it is not easy. Keep learning. Keep building. Keep testing ideas through
+            code, reading, and small projects. Stop waiting to feel fully ready.</p>
+
+          <p>This blog helped me define the direction. Now the work is to earn it.</p>
+
+          <hr>
+          <p style="font-size: var(--text-sm); color: var(--color-text-faint);">End of series</p>
+        </div>
+      </div>
+    </div>
+    <div class="container--narrow">
+      <button class="back-btn" onclick="goHomeToLastCard()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Back to card
+      </button>
+    </div>
+  </div>
+
+
+  <!-- ABOUT VIEW -->
+  <div id="view-about" class="about-view">
+    <div class="about-section">
+      <div class="container">
+        <div class="about-grid">
+          <div class="about-body">
+            <h1 class="about-title">About Neural Notes</h1>
+            <p>I am a high school student in Hyderabad preparing for undergraduate study in technical cognitive
+              neuroscience. I started this blog as a way to build a visible, honest record of what I am learning,
+              thinking, and experimenting with.</p>
+            <p>Every article here is based on real reading, real data where possible, and real effort to understand
+              rather than just summarize. My goal is to build the foundation that top programs in the Netherlands,
+              Singapore, and Japan expect, one article at a time.</p>
+            <p>I am interested in the computational side of the brain: how attention, memory, learning, and decision
+              making can be modeled mathematically and connected to AI systems. That is what this blog is about.</p>
+            <div class="skills-list">
+              <span class="tag">Python</span>
+              <span class="tag">Cognitive Science</span>
+              <span class="tag">AI</span>
+              <span class="tag">Research Skills</span>
+              <span class="tag">Data Analysis</span>
+            </div>
+          </div>
+          <div>
+            <div class="about-stat-grid">
+              <div class="about-stat">
+                <div class="about-stat-number">15</div>
+                <div class="about-stat-label">Articles planned</div>
+              </div>
+              <div class="about-stat">
+                <div class="about-stat-number">Ongoing</div>
+                <div class="about-stat-label">Writing series</div>
+              </div>
+              <div class="about-stat">
+                <div class="about-stat-number">12</div>
+                <div class="about-stat-label">Grade (Class)</div>
+              </div>
+              <div class="about-stat">
+                <div class="about-stat-number">2027</div>
+                <div class="about-stat-label">Target intake year</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <p class="footer-text">Neural Notes · Hyderabad, India · Built May 2026</p>
+        <p class="footer-text">
+          <a href="https://www.linkedin.com/in/rajana-harshith-0537623a6" class="footer-link" target="_blank"
+            rel="noopener noreferrer">LinkedIn</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const t = document.querySelector('[data-theme-toggle]');
+      const r = document.documentElement;
+      let d = r.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      r.setAttribute('data-theme', d);
+
+      function updateIcon() {
+        if (!t) return;
+        t.setAttribute('aria-label', 'Switch to ' + (d === 'dark' ? 'light' : 'dark') + ' mode');
+        t.innerHTML = d === 'dark'
+          ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+          : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      }
+
+      updateIcon();
+
+      if (t) {
+        t.addEventListener('click', () => {
+          d = d === 'dark' ? 'light' : 'dark';
+          r.setAttribute('data-theme', d);
+          updateIcon();
+        });
+      }
+    })();
+
+    const header = document.getElementById('site-header');
+    const progressWrap = document.querySelector('.reading-progress');
+    const progressBar = document.getElementById('reading-progress-bar');
+    let articleListScrollY = 0;
+
+    function hideProgressBar() {
+      if (progressWrap) progressWrap.classList.remove('visible');
+      if (progressBar) progressBar.style.width = '0%';
+    }
+
+    function updateReadingProgress() {
+      const activeArticle = document.querySelector('.article-view.active');
+
+      if (!progressWrap || !progressBar) return;
+
+      if (!activeArticle) {
+        hideProgressBar();
+        return;
+      }
+
+      const articleBody = activeArticle.querySelector('.article-body');
+      if (!articleBody) {
+        hideProgressBar();
+        return;
+      }
+
+      const rect = articleBody.getBoundingClientRect();
+      const articleTop = window.scrollY + rect.top;
+      const articleHeight = articleBody.offsetHeight;
+      const windowHeight = window.innerHeight;
+      const scrollable = Math.max(articleHeight - windowHeight, 1);
+      const current = Math.min(Math.max(window.scrollY - articleTop, 0), scrollable);
+      const progress = (current / scrollable) * 100;
+
+      progressWrap.classList.add('visible');
+      progressBar.style.width = progress + '%';
+    }
+
+    window.addEventListener('scroll', () => {
+      if (header) header.classList.toggle('scrolled', window.scrollY > 10);
+      updateReadingProgress();
+    }, { passive: true });
+
+    window.addEventListener('resize', updateReadingProgress);
+
+    function hideAll() {
+      document.querySelectorAll('#view-home, #view-about, .article-view, .about-view, .home-view').forEach(el => {
+        el.style.display = 'none';
+        el.classList.remove('active');
+      });
+
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+      });
+    }
+
+    function showView(name) {
+      hideAll();
+
+      const el = document.getElementById('view-' + name);
+      if (el) {
+        el.style.display = 'block';
+        el.classList.add('active');
+      }
+
+      const navLink = document.querySelector(`.nav-link[data-view="${name}"]`);
+      if (navLink) navLink.classList.add('active');
+      else {
+        const articles = document.querySelector('.nav-link[data-view="home"]');
+        if (articles) articles.classList.add('active');
+      }
+
+      if (!name.startsWith('article-')) {
+        hideProgressBar();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      requestAnimationFrame(updateReadingProgress);
+    }
+
+    function showArticle(slug) {
+      articleListScrollY = window.scrollY;
+      showView('article-' + slug);
+    }
+
+    function goHomeToLastCard() {
+      hideAll();
+
+      const home = document.getElementById('view-home');
+      if (home) {
+        home.style.display = 'block';
+        home.classList.add('active');
+      }
+
+      const articles = document.querySelector('.nav-link[data-view="home"]');
+      if (articles) articles.classList.add('active');
+
+      hideProgressBar();
+
+      requestAnimationFrame(() => {
+        window.scrollTo({
+          top: articleListScrollY,
+          behavior: 'smooth'
+        });
+      });
+    }
+
+    function goHomeToTop() {
+      showView('home');
+    }
+
+    showView('home');
+  </script>
+</body>
+
+</html>
